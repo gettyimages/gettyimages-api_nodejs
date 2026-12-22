@@ -1,6 +1,7 @@
 const api = require("../gettyimages-api");
 const nock = require("nock");
 const test = require("ava");
+const { Buffer } = require("buffer");
 
 test.beforeEach(() => {
     nock("https://authentication.gettyimages.com")
@@ -45,5 +46,29 @@ test("CustomRequest: A delete method will create the appropriate request", async
 test("CustomRequest: A put method will create the appropriate request", async t => {  
     var client = new api({ apiKey: "apikey", apiSecret: "apisecret" }, null);
     const res = await client.customrequest().withRoute("boards/123").withMethod("put").withBody({ "name": "this board", "description": "some description" }).execute();
+    t.is(res.response, "response");
+});
+
+test("CustomRequest: A put method sends the byte length of a non-ASCII body as Content-Length", async t => {
+    const body = { "name": "Café 写真 🌅", "description": "München" };
+    const byteLength = Buffer.byteLength(JSON.stringify(body));
+    nock("https://api.gettyimages.com")
+        .matchHeader("content-length", (value) => Number(value) === byteLength)
+        .put("/v3/boards/456?", body)
+        .reply(200, {response : "response"});
+    var client = new api({ apiKey: "apikey", apiSecret: "apisecret" }, null);
+    const res = await client.customrequest().withRoute("boards/456").withMethod("put").withBody(body).execute();
+    t.is(res.response, "response");
+});
+
+test("CustomRequest: A post method sends the byte length of a non-ASCII body as Content-Length", async t => {
+    const body = { "name": "Café 写真 🌅", "description": "München" };
+    const byteLength = Buffer.byteLength(JSON.stringify(body));
+    nock("https://api.gettyimages.com")
+        .matchHeader("content-length", (value) => Number(value) === byteLength)
+        .post("/v3/boards?", body)
+        .reply(200, {response : "response"});
+    var client = new api({ apiKey: "apikey", apiSecret: "apisecret" }, null);
+    const res = await client.customrequest().withRoute("boards").withMethod("post").withBody(body).execute();
     t.is(res.response, "response");
 });
