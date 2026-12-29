@@ -538,7 +538,7 @@ declare class GettyImagesApi {
      */
     readonly token: AccessToken;
     /** Gets an access token, refreshing it when a refresh token was supplied. */
-    getAccessToken(): Promise<AccessToken | null>;
+    getAccessToken(): Promise<AccessToken>;
     /** Creates a request for image metadata. */
     images(): Images;
     /** Creates a request for video metadata. */
